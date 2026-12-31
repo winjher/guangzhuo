@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GO Guangzhou</title>
+<style>
+:root{--blue:#2b4c9b;--blue-d:#1c3270;--brown:#d1495b;--gold:#e0a526;--sand:#f6f3ee;--ink:#1f2a30;--muted:#617078;--card:#fff;--line:#e3dccf;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--sand:#14191c;--ink:#e9eff2;--muted:#9fb0b8;--card:#1d2529;--line:#33414a;--blue:#8fa8f0;--blue-d:#b9c8f7;--brown:#d2ad8f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:var(--safe-t) 0 calc(var(--safe-b) + 96px)}
+header{background:linear-gradient(135deg,#1c3270,#2b4c9b 55%,#d1495b);color:#fff;padding:24px 18px 20px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px rgba(28,50,112,.25)}
+header h1{margin:0;font-size:1.5rem;font-weight:800}
+header p{margin:6px 0 0;font-size:.88rem;opacity:.95}
+.badge{display:inline-block;margin-top:10px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:700}
+nav{position:fixed;left:14px;right:14px;bottom:calc(14px + var(--safe-b));max-width:680px;margin:0 auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:20;overflow:hidden}
+nav button{flex:1;padding:11px 2px;border:0;background:none;color:var(--muted);font-size:.72rem;font-weight:700;cursor:pointer;border-bottom:3px solid transparent}
+nav button b{display:block;font-size:1.15rem}
+nav button.on{color:var(--blue-d);background:rgba(43,76,155,.1);border-bottom-color:var(--gold)}
+main{max-width:720px;margin:0 auto;padding:14px}
+.sec{display:none}.sec.on{display:block}
+h2{font-size:1.15rem;margin:20px 0 8px;color:var(--blue-d)}
+.note{font-size:.8rem;color:var(--muted);line-height:1.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:1rem}
+.card p{margin:4px 0;font-size:.88rem;color:var(--muted);line-height:1.45}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.price{font-weight:800;color:var(--blue-d)}
+.btn{display:block;width:100%;padding:12px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--brown));color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:.84rem}
+.btn.alt{background:var(--card);color:var(--blue-d);border:2px solid var(--blue)}
+.pill{display:inline-block;font-size:.72rem;background:rgba(224,165,38,.2);border:1px solid var(--gold);border-radius:999px;padding:3px 10px;margin:0 4px 4px 0;font-weight:600}
+.alert{background:rgba(224,165,38,.16);border:1px solid var(--gold);border-radius:14px;padding:12px;font-size:.84rem;line-height:1.45;margin:10px 0}
+label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;font-size:1rem;background:var(--sand);color:var(--ink);font-family:inherit}
+.est{background:linear-gradient(135deg,#1c3270,#d1495b);color:#fff;border-radius:16px;padding:14px;margin-top:12px}
+.est li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:.88rem;list-style:none}
+.est ul{margin:6px 0 0;padding:0}.est .tot{font-weight:800;font-size:1.1rem;border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px}
+.day{margin-top:12px}.day b{color:var(--blue-d)}
+.day ul{margin:6px 0 0 18px;padding:0;font-size:.88rem;color:var(--muted);line-height:1.6}
+.msg{display:none;margin-top:12px;padding:12px;border-radius:12px;background:rgba(43,76,155,.12);border:1px solid var(--blue);font-weight:600;font-size:.9rem}
+iframe{width:100%;height:260px;border:0;border-radius:14px}
+.log{font-size:.8rem;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
+footer{text-align:center;font-size:.78rem;color:var(--muted);padding:16px}
+
+.chat-fab{position:fixed;right:16px;bottom:calc(90px + var(--safe-b));width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--blue));color:#fff;border:3px solid #fff;font-size:1.6rem;padding:0;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;z-index:30}
+.chat-panel{position:fixed;right:16px;bottom:calc(156px + var(--safe-b));width:min(360px,calc(100vw - 32px));height:min(460px,calc(100vh - 220px));background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden;z-index:30}
+.chat-panel.open{display:flex}
+.chat-head{background:linear-gradient(135deg,var(--blue),var(--brown));color:#fff;padding:13px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.chat-head button{background:none;border:0;color:#fff;font-size:1.2rem;cursor:pointer;padding:0 6px}
+.chat-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--sand)}
+.bubble{max-width:84%;padding:10px 14px;border-radius:16px;font-size:.92rem;line-height:1.4;white-space:pre-line;word-break:break-word}
+.bubble.bot{background:var(--card);color:var(--ink);align-self:flex-start;border:1px solid var(--line)}
+.bubble.me{background:var(--blue);color:#fff;align-self:flex-end}
+.actrow{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+.actrow button{padding:7px 12px;font-size:.8rem;font-weight:600;background:var(--blue);color:#fff;border:0;border-radius:999px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:var(--card);border-top:1px solid var(--line)}
+.chips button{padding:6px 10px;font-size:.8rem;background:var(--card);color:var(--blue-d);border:1px solid var(--blue);border-radius:999px;cursor:pointer}
+.chat-form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.chat-form input{flex:1;padding:10px;font-size:.95rem}
+.chat-form button{padding:10px 14px;background:var(--blue);color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer}
+.burger,.drawer,.drawer-overlay{display:none}
+@media (max-width:700px){
+  nav{display:none}
+  body{padding-bottom:calc(var(--safe-b) + 28px)}
+  header{padding-top:62px}
+  .burger{display:flex;align-items:center;justify-content:center;position:fixed;left:12px;top:calc(10px + var(--safe-t));z-index:120;width:42px;height:42px;padding:0;margin:0;border-radius:14px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.28);color:#fff;font-size:1.35rem;line-height:1;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .drawer-overlay{display:block;position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .drawer{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:130;width:min(280px,82vw);padding:calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b));background:var(--card);color:var(--ink);border-right:1px solid var(--line);border-radius:0 24px 24px 0;box-shadow:8px 0 30px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto}
+  body.menu-open .drawer{transform:translateX(0)}
+  body.menu-open .drawer-overlay{opacity:1;pointer-events:auto}
+  .drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .drawer-head b{font-size:1.1rem;color:var(--blue-d)}
+  .drawer-close{width:36px;height:36px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--sand);color:var(--ink);font-size:1.1rem;cursor:pointer}
+  .drawer-links{display:flex;flex-direction:column;gap:6px}
+  .drawer-links button{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;margin:0;border:0;border-radius:14px;background:none;color:var(--ink);font-size:1rem;font-weight:700;text-align:left;cursor:pointer}
+  .drawer-links button.on{background:var(--sand);color:var(--blue-d);box-shadow:inset 3px 0 0 var(--gold)}
+  .chat-fab{bottom:calc(16px + var(--safe-b))}
+  .chat-panel{bottom:calc(82px + var(--safe-b));height:min(460px,calc(100vh - 160px))}
+}
+.pill.good{background:rgba(46,125,50,.16);border-color:#2e7d32}
+.cmodal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:140}
+.cmodal.open{display:flex}
+.cbox{background:var(--card);border-radius:18px;padding:18px;width:100%;max-width:420px}
+.cbox h3{margin:0 0 4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏙️ GO Guangzhou</h1>
+  <p>Pearl River skylines, Cantonese dim sum, historic temples, parks and day trips.</p>
+  <span class="badge">🚇 Airport transfers, metro &amp; private cars</span>
+</header>
+
+<main>
+<section id="tours" class="sec on">
+  <h2>Guangzhou tours and places</h2>
+  <p class="note" style="margin-top:0">All places below can be reached via Guangzhou Metro, taxis, ride-hailing or private cars. Distances are estimates from Zhujiang New Town (Tianhe).</p>
+  <div class="alert">⚠️ <b>Check before you go:</b> Heavy rainstorms, summer heat and typhoon season (roughly May to October) can affect river cruises and outdoor schedules. Check museum reservations, metro notices and weather advisories before traveling.</div>
+  <div id="spotList"></div>
+</section>
+
+<section id="plan" class="sec">
+  <h2>Sample Guangzhou itineraries</h2>
+  <p class="note" style="margin-top:0">Ready-made routes. Travel times are rough. Confirm attraction bookings, traffic and pickup times before you travel.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap" id="itinBtns"></div>
+  <div id="itinBody"></div>
+</section>
+
+<section id="stay" class="sec">
+  <h2>Where to stay</h2>
+  <p class="note" style="margin-top:0">Pick an area first, then book a place there. Hotel, boutique and serviced apartment listings can be added once owners register.</p>
+  <div id="stayList"></div>
+</section>
+
+<section id="ride" class="sec">
+  <h2>Transfers and getting here</h2>
+  <div class="card">
+    <h3>✈️ Getting to Guangzhou</h3>
+    <p>Guangzhou Baiyun International Airport connects to central districts via Metro Line 3, airport express coaches, taxis and private cars. High-speed rail hubs such as Guangzhou South and Guangzhou East link regional cities.</p>
+    <p>For multi-stop days—such as Canton Tower, Shamian Island, Chen Clan Ancestral Hall or outlying excursions—a private car or van with a driver simplifies pickups and luggage.</p>
+  </div>
+
+  <form class="card" id="rideForm" onsubmit="return false">
+    <h3>Reserve a private transfer</h3>
+    <label for="rName">Full name *</label><input id="rName">
+    <label for="rPhone">Phone / WhatsApp / WeChat *</label><input id="rPhone">
+    <label for="rFrom">Pickup address *</label><input id="rFrom" placeholder="e.g. Baiyun Airport, Tianhe or Yuexiu">
+    <label for="rDest">Main destination *</label><select id="rDest" onchange="quote()"></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label for="rDate">Date *</label><input id="rDate" type="date"></div>
+      <div><label for="rTime">Pickup time *</label><input id="rTime" type="time"></div>
+      <div><label for="rPax">Passengers *</label><input id="rPax" type="number" min="1" value="4" oninput="quote()"></div>
+      <div><label for="rDays">Days</label><input id="rDays" type="number" min="1" value="1" oninput="quote()"></div>
+    </div>
+    <label for="rNotes">Notes (luggage, child seat, accessibility)</label><textarea id="rNotes" rows="2"></textarea>
+    <div class="est"><strong>Estimate</strong><ul id="qLines"></ul><div class="tot" id="qTot"></div>
+      <div style="font-size:.76rem;opacity:.9;margin-top:6px">Estimate only. Fuel, tolls, parking, entrance tickets and overnight driver costs may be extra. Our team confirms the final price.</div></div>
+    <button type="button" class="btn" style="margin-top:12px" onclick="reserve()">Reserve my transfer</button>
+    <div class="msg" id="rMsg" role="status"></div>
+  </form>
+  <h2>My requests on this device</h2>
+  <div id="myRides"></div>
+</section>
+
+<section id="map" class="sec">
+  <h2>Find your way</h2>
+  <label for="mapSel">Place</label><select id="mapSel" onchange="renderMap()"></select>
+  <div class="card" style="margin-top:12px">
+    <iframe id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe>
+    <h3 id="mapName" style="margin-top:10px"></h3>
+    <p id="mapAddr"></p><p id="mapKm"></p>
+    <a id="mapLink" target="_blank" rel="noopener" class="btn sm alt" style="text-decoration:none;margin-top:6px">Open in Google Maps ↗</a>
+  </div>
+</section>
+<section id="agency" class="sec">
+  <h2>Travel &amp; tour agencies</h2>
+  <p class="note" style="margin-top:0">Pick an agency, send a booking request, and chat with them after they reply.</p>
+  <div id="agencyList"></div>
+
+  <form class="card" id="agBookForm" style="display:none" onsubmit="return false">
+    <h3 id="abTitle">Booking request</h3>
+    <label for="abDate">Travel date *</label><input id="abDate" type="date">
+    <label for="abPax">Group size *</label><input id="abPax" type="number" min="1" value="2">
+    <label for="abDays">Number of days</label><input id="abDays" type="number" min="1" value="1">
+    <label for="abNotes">Package, places or special requests</label><textarea id="abNotes" rows="3"></textarea>
+    <button type="button" class="btn" style="margin-top:12px" data-a="submitbook">Send booking request</button>
+    <div class="msg" id="abMsg" role="status"></div>
+  </form>
+
+  <h2>My profile</h2>
+  <div id="profileBox"></div>
+
+  <h2>My bookings</h2>
+  <div id="clientBookings"></div>
+
+  <h2>Agency owners</h2>
+  <div class="card">
+    <h3 id="agHead">List your travel &amp; tour agency</h3>
+    <p id="agPDesc">Register to receive booking requests from clients and approve them from your dashboard.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap" id="agBtns">
+      <button type="button" class="btn sm" data-a="showreg">＋ Register agency</button>
+      <button type="button" class="btn sm alt" data-a="showlogin">🔒 Agency login</button>
+    </div>
+  </div>
+
+  <form class="card" id="agRegForm" style="display:none" onsubmit="return false">
+    <h3>Agency registration</h3>
+    <label for="agName">Agency name *</label><input id="agName" placeholder="e.g. Pearl River Heritage Tours">
+    <label for="agOwner">Owner / manager name *</label><input id="agOwner">
+    <label for="agEmail">Email *</label><input id="agEmail" type="email">
+    <label for="agPhone">Phone / WhatsApp / WeChat</label><input id="agPhone">
+    <label for="agPermit">Travel license / business permit no. *</label><input id="agPermit">
+    <label for="agAbout">Short description</label><textarea id="agAbout" rows="3"></textarea>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--ink)"><input type="checkbox" id="agConfirm" style="width:auto;margin-top:3px"> I confirm I am the owner or an authorized representative of this agency.</label>
+    <button type="button" class="btn" style="margin-top:12px" data-a="submitreg">Register agency</button>
+    <div class="msg" id="agMsg" role="status"></div>
+  </form>
+
+  <form class="card" id="agLoginForm" style="display:none" onsubmit="return false">
+    <h3>Agency login</h3>
+    <label for="agLoginQ">Registered agency email</label><input id="agLoginQ" type="email">
+    <button type="button" class="btn" style="margin-top:10px" data-a="dologin">Log in</button>
+    <div class="msg" id="agLoginMsg" role="status"></div>
+  </form>
+
+  <div id="agDash" style="display:none">
+    <h2 id="agDashTitle"></h2>
+    <p class="note">Arrange your clients’ bookings: filter by status, add a note, then approve or disapprove.</p>
+    <div id="agChips" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div>
+    <div id="agDashBookings"></div>
+    <button type="button" class="btn sm alt" style="margin-top:10px" data-a="logout">Log out</button>
+  </div>
+</section>
+</main>
+
+<footer>GO Guangzhou · A city &amp; transfer guide · Plans and prices are estimates</footer>
+
+<nav>
+  <button class="on" data-t="tours"><b>🧭</b>Tours</button>
+  <button data-t="plan"><b>🗺️</b>Itinerary</button>
+  <button data-t="stay"><b>🏨</b>Stay</button>
+  <button data-t="ride"><b>🚐</b>Ride</button>
+  <button data-t="agency"><b>🧳</b>Agencies</button>
+  <button data-t="map"><b>📍</b>Map</button>
+</nav>
+<button type="button" class="burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer" aria-label="Main menu">
+  <div class="drawer-head"><b>GO Guangzhou</b><button type="button" class="drawer-close" id="drawerClose" aria-label="Close menu">✕</button></div>
+  <div class="drawer-links" id="drawerLinks"></div>
+</aside>
+
+<div class="cmodal" id="clientModal">
+  <div class="cbox" role="dialog" aria-modal="true" aria-label="Sign up or sign in">
+    <h3>Sign up or sign in</h3>
+    <p class="note">Enter your name and email to send booking requests and chat with agencies.</p>
+    <label for="cName">Full name *</label><input id="cName" autocomplete="name">
+    <label for="cEmail">Email *</label><input id="cEmail" type="email" autocomplete="email">
+    <button type="button" class="btn" style="margin-top:12px" data-a="clientgo">Continue</button>
+    <button type="button" class="btn alt" style="margin-top:8px" data-a="clientx">Cancel</button>
+  </div>
+</div>
+<button class="chat-fab" id="chatFab" type="button" aria-label="Open chat" aria-expanded="false">💬</button>
+<div class="chat-panel" id="chatPanel" role="dialog" aria-label="GO Guangzhou assistant">
+  <div class="chat-head"><span>GO Guangzhou Assistant</span><button type="button" id="chatClose" aria-label="Close chat">✕</button></div>
+  <div class="chat-body" id="chatBody" aria-live="polite"></div>
+  <div class="chips" id="chatChips"></div>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" aria-label="Ask about tours, itineraries, rides" placeholder="Ask about tours, rides, itineraries…" autocomplete="off">
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+(function(){
+var CFG={ENDPOINT:'',FLEET:[{l:'Sedan / Private Car',min:1,max:4,d:850},{l:'7-Seater / Van',min:5,max:12,d:1300},{l:'Executive Minibus',min:13,max:25,d:2200},{l:'Chartered Coach',min:26,max:49,d:3600}]};
+var SPOTS=[
+  {"id":"cantontower","icon":"🗼","name":"Canton Tower & Haixinsha Plaza","town":"Haizhu / Tianhe","km":2,"q":"Canton Tower Guangzhou","tags":["Skyline","Riverfront"],"desc":"Landmark observation tower and central riverfront axis facing Zhujiang New Town."},
+  {"id":"shamian","icon":"🌳","name":"Shamian Island","town":"Liwan District","km":9,"q":"Shamian Island Guangzhou","tags":["Heritage","Walks"],"desc":"Tree-lined historic island with banyan canopies, colonial facades and quiet cafés."},
+  {"id":"chenclan","icon":"🏛️","name":"Chen Clan Ancestral Hall","town":"Liwan District","km":8,"q":"Chen Clan Ancestral Hall Guangzhou","tags":["Architecture","Crafts"],"desc":"Qing-era folk arts complex noted for woodcarving, brick reliefs and ceramic ridges."},
+  {"id":"yuexiu","icon":"🐐","name":"Yuexiu Park & Five Rams Statue","town":"Yuexiu District","km":6,"q":"Yuexiu Park Guangzhou","tags":["Parks","History"],"desc":"Sprawling city park housing historic ramparts, lakes and Guangzhou’s signature sculpture."},
+  {"id":"yongqing","icon":"🏮","name":"Yongqing Fang & Xiguan","town":"Liwan District","km":9,"q":"Yongqing Fang Guangzhou","tags":["Dining","Culture"],"desc":"Revitalized arcade lane blending Cantonese opera heritage, tea houses and snacks."},
+  {"id":"beijingroad","icon":"🛍️","name":"Beijing Road Pedestrian District","town":"Yuexiu District","km":6,"q":"Beijing Road Guangzhou","tags":["Shopping","Dining"],"desc":"Long-running commercial corridor with exposed ancient road relics and eateries."},
+  {"id":"sacredheart","icon":"⛪","name":"Sacred Heart Cathedral & Pearl River","town":"Yuexiu District","km":7,"q":"Sacred Heart Cathedral Guangzhou","tags":["Landmarks","Evening"],"desc":"Granite Gothic-revival landmark near the northern bank of the Pearl River."},
+  {"id":"baiyunmt","icon":"⛰️","name":"Baiyun Mountain Scenic Area","town":"Baiyun District","km":11,"q":"Baiyun Mountain Guangzhou","tags":["Views","Hiking"],"desc":"Wooded ridge north of the city offering cable cars, trails and overlooks."}
+];
+var STAYS=[
+  {"icon":"🏙️","name":"Zhujiang New Town (Tianhe)","best":"Modern skyline, malls and transit","desc":"Central business and cultural hub near Canton Tower, museums and metro lines."},
+  {"icon":"🏮","name":"Yuexiu & Beijing Road","best":"Classic sights, shopping and dining","desc":"Convenient base for historic temples, parks and central rail connections."},
+  {"icon":"🌳","name":"Shamian & Liwan","best":"Heritage streets and slower mornings","desc":"Leafy west-side districts known for dim sum houses and old arcade lanes."},
+  {"icon":"🚄","name":"Pazhou / Haizhu","best":"Exhibitions, river views and quick hops","desc":"Close to the Canton Fair complex and southern waterfront promenades."}
+];
+var IT={
+  "1":{"t":"1-Day Skyline & Old Town Loop","d":[{"h":"Day 1: Heritage, tea and river lights","s":["Morning dim sum and Chen Clan Ancestral Hall","Afternoon stroll on Shamian Island & Yongqing Fang","Evening views around Canton Tower & Pearl River"]}]},
+  "2":{"t":"2-Day Culture & Parks","d":[{"h":"Day 1: Central Guangzhou","s":["Yuexiu Park & Five Rams Statue","Beijing Road & Sacred Heart Cathedral"]},{"h":"Day 2: Ridge & Waterfront","s":["Baiyun Mountain morning overlook","Haixinsha Plaza & riverfront dinner"]}]},
+  "3":{"t":"3-Day Full Guangzhou Escape","d":[{"h":"Day 1: Arrival & Tianhe","s":["Baiyun Airport transfer and check-in","Evening walk in Zhujiang New Town"]},{"h":"Day 2: Liwan & Arcade Lanes","s":["Chen Clan Ancestral Hall, Shamian Island and Yongqing Fang"]},{"h":"Day 3: Errands & Departure","s":["Local pastries and souvenirs","Transfer to station or airport"]}]}
+};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){return 'CNY '+Number(n).toLocaleString('en-US')}
+function lj(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+
+/* tabs */
+function tab(t){
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.toggle('on',s.id===t)});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelector('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)});
+
+/* tours */
+$('spotList').innerHTML=SPOTS.map(function(s){
+  return '<div class="card"><h3>'+s.icon+' '+esc(s.name)+'</h3><div class="note">📍 '+esc(s.town)+', Guangzhou · about '+s.km+' km from Zhujiang New Town</div><p>'+esc(s.desc)+'</p>'+
+  '<div>'+s.tags.map(function(t){return '<span class="pill">'+esc(t)+'</span>'}).join('')+'</div>'+
+  '<div class="row"><button class="btn sm alt" data-a="map" data-id="'+s.id+'">Map</button><button class="btn sm" data-a="ride" data-id="'+s.id+'">Reserve a ride</button></div></div>';
+}).join('');
+$('spotList').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var i=SPOTS.map(function(s){return s.id}).indexOf(b.dataset.id);
+  if(b.dataset.a==='map'){$('mapSel').value=i;renderMap();tab('map')}
+  if(b.dataset.a==='ride'){$('rDest').value=i;quote();tab('ride')}
+});
+
+/* itineraries */
+function showIt(n){
+  var it=IT[n];
+  $('itinBody').innerHTML='<div class="card" style="margin-top:12px"><h3>🗺️ '+esc(it.t)+'</h3>'+it.d.map(function(d){
+    return '<div class="day"><b>'+esc(d.h)+'</b><ul>'+d.s.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  }).join('')+'<div class="row"><button class="btn sm" id="itBook">Reserve a ride for this trip</button></div></div>';
+  $('itBook').addEventListener('click',function(){$('rDays').value=n;quote();tab('ride')});
+  document.querySelectorAll('#itinBtns button').forEach(function(b){b.className='btn sm'+(+b.dataset.n===n?'':' alt')});
+}
+$('itinBtns').innerHTML=[1,2,3].map(function(n){return '<button class="btn sm alt" data-n="'+n+'">🗓️ '+n+'-Day</button>'}).join('');
+$('itinBtns').addEventListener('click',function(e){var b=e.target.closest('button');if(b)showIt(+b.dataset.n)});
+showIt(2);
+
+/* stay */
+$('stayList').innerHTML=STAYS.map(function(s){return '<div class="card"><h3>'+s.icon+' '+esc(s.name)+'</h3><span class="pill">Best for: '+esc(s.best)+'</span><p>'+esc(s.desc)+'</p></div>'}).join('');
+
+/* ride */
+$('rDest').innerHTML=SPOTS.map(function(s,i){return '<option value="'+i+'">'+esc(s.name)+' ('+esc(s.town)+')</option>'}).join('');
+$('rDate').min=new Date().toISOString().slice(0,10);
+function veh(p){var f=CFG.FLEET.filter(function(x){return p>=x.min&&p<=x.max})[0];if(f)return{l:f.l,d:f.d};var b=CFG.FLEET[CFG.FLEET.length-1],n=Math.ceil(p/b.max);return{l:n+' × '+b.l,d:b.d*n}}
+function quote(){
+  var p=Math.max(1,parseInt($('rPax').value,10)||1),d=Math.max(1,parseInt($('rDays').value,10)||1),v=veh(p),t=v.d*d;
+  $('qLines').innerHTML='<li><span>'+esc(v.l)+' with driver × '+d+' day(s)</span><span>'+money(t)+'</span></li>';
+  $('qTot').textContent='Total: '+money(t);
+  return{v:v,d:d,p:p,t:t};
+}
+function renderRides(){
+  var r=lj('ggz_rides',[]);
+  $('myRides').innerHTML=r.length?r.map(function(x){return '<div class="log"><b>'+esc(x.ref)+'</b> · '+esc(x.dest)+' · '+esc(x.date)+' '+esc(x.time)+' · '+x.pax+' pax · '+money(x.est)+'</div>'}).join(''):'<p class="note">No requests yet.</p>';
+}
+window.reserve=async function(){
+  var v=function(i){return $(i).value.trim()};
+  if(!v('rName')||!v('rPhone')||!v('rFrom')||!v('rDate')||!v('rTime')){alert('Please complete all required fields (marked *).');return}
+  var q=quote(),ref='GGZ-'+Date.now().toString(36).toUpperCase();
+  var ride={ref:ref,name:v('rName'),phone:v('rPhone'),from:v('rFrom'),dest:SPOTS[+$('rDest').value].name,date:v('rDate'),time:v('rTime'),pax:q.p,days:q.d,est:q.t,notes:v('rNotes'),created:new Date().toISOString()};
+  var r=lj('ggz_rides',[]);r.unshift(ride);
+  try{localStorage.setItem('ggz_rides',JSON.stringify(r))}catch(e){}
+  if(CFG.ENDPOINT){try{await fetch(CFG.ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({type:'guangzhou_ride'},ride))})}catch(e){}}
+  var m=$('rMsg');m.textContent='Request saved. Your reference is '+ref+'. We will confirm your pickup time and final price.';m.style.display='block';
+  $('rideForm').reset();$('rPax').value=4;$('rDays').value=1;quote();renderRides();
+};
+window.quote=quote;
+
+/* map */
+$('mapSel').innerHTML=SPOTS.map(function(s,i){return '<option value="'+i+'">'+esc(s.name)+'</option>'}).join('');
+function renderMap(){
+  var s=SPOTS[+$('mapSel').value]||SPOTS[0],q=encodeURIComponent(s.q);
+  $('mapFrame').src='https://www.google.com/maps?q='+q+'&output=embed';
+  $('mapLink').href='https://www.google.com/maps/search/?api=1&query='+q;
+  $('mapName').textContent=s.icon+' '+s.name;
+  $('mapAddr').textContent='📍 '+s.town+', Guangzhou';
+  $('mapKm').textContent='About '+s.km+' km from Zhujiang New Town (estimated)';
+}
+window.renderMap=renderMap;
+
+var CHAT_GREETING="Hi! 👋 I can help with Guangzhou tours, itineraries, rides, stays and weather. What would you like to do?";
+var CHAT_FALLBACK="I’m not sure about that yet. You can reserve a ride or browse the tours, and our team will confirm the details with you.";
+var CHAT_CHIPS=["Tours", "Itinerary", "Rides", "Fares", "Stay", "Weather"];
+var CHAT_FAQ=[
+  {"keys":["weather","typhoon","rain","storm","safe","safety","heat","humidity","monsoon"],"reply":"Heavy downpours, summer heat and typhoons (roughly May to October) can affect cruises and outdoor plans. Check advisories before you go.","actions":[{"label":"See tours","go":"tours"}]},
+  {"keys":["itinerar","1 day","2 day","3 day","1-day","2-day","3-day","plan my trip","sample trip"],"reply":"Here are three itineraries for Guangzhou:\n\n1-Day Skyline & Old Town Loop\nChen Clan Ancestral Hall, Shamian Island, Canton Tower\n\n2-Day Culture & Parks\nYuexiu Park, Beijing Road, Baiyun Mountain\n\n3-Day Full Guangzhou Escape\nTianhe, Liwan arcade lanes, airport transfer","actions":[{"label":"View itineraries","go":"plan"},{"label":"Reserve a ride","go":"ride"}]},
+  {"keys":["get there","getting","how to go","baiyun","airport","metro","rail","station","transport"],"reply":"Arrive via Guangzhou Baiyun International Airport or high-speed rail hubs (Guangzhou South / East). Metro lines, taxis, ride-hailing and private cars link city districts.","actions":[{"label":"Reserve a private ride","go":"ride"}]},
+  {"keys":["food","eat","dim sum","cantonese","roast","tea","restaurant","snacks"],"reply":"Guangzhou is famous for morning dim sum, roast meats, congee, dessert soups and tea houses across Liwan, Yuexiu and Tianhe.","actions":[{"label":"See tours","go":"tours"},{"label":"Open map","go":"map"}]},
+  {"keys":["ride","transfer","van","driver","pickup","pick up","private","car"],"reply":"You can reserve a private vehicle with a driver. Choose your destination, passengers and days to see an estimate in CNY, and our team confirms the final price.","actions":[{"label":"Reserve a ride","go":"ride"}]},
+  {"keys":["hotel","stay","room","resort","sleep","accommodation","tianhe","yuexiu","liwan","shamian","pazhou"],"reply":"Pick an area first: Zhujiang New Town (Tianhe), Yuexiu & Beijing Road, Shamian & Liwan, or Pazhou / Haizhu. Open the Stay tab to see what each area is best for.","actions":[{"label":"Where to stay","go":"stay"}]},
+  {"keys":["price","cost","rate","fee","how much","quote","estimate","fare","fares"],"reply":"The Ride tab gives an instant estimate in CNY for a private vehicle with a driver, based on group size and days. Fuel, tolls, parking and tickets may be extra.","actions":[{"label":"Get an estimate","go":"ride"}]},
+  {"keys":["book","reserve","booking","trip"],"reply":"What would you like to do?","actions":[{"label":"Reserve a ride","go":"ride"},{"label":"See itineraries","go":"plan"},{"label":"See tours","go":"tours"}]},
+  {"keys":["map","where","address","location","distance","km"],"reply":"Open the Map tab to see any place on Google Maps, with its district and estimated distance from Zhujiang New Town.","actions":[{"label":"Open map","go":"map"}]},
+  {"keys":["contact","whatsapp","wechat","email","phone","call"],"reply":"Fill in the ride reservation form with your phone or messaging number, and our team will contact you to confirm.","actions":[{"label":"Reserve a ride","go":"ride"}]},
+  {"keys":["tour","place","spot","visit","see","canton tower","shamian","chen clan","yuexiu","yongqing","beijing road","baiyun"],"reply":"There are eight places to explore: Canton Tower, Shamian Island, Chen Clan Ancestral Hall, Yuexiu Park, Yongqing Fang, Beijing Road, Sacred Heart Cathedral, and Baiyun Mountain.","actions":[{"label":"See tours","go":"tours"},{"label":"Open map","go":"map"}]}
+];
+
+/* chat */
+var chatStarted=false;
+function chatToggle(){
+  var p=$('chatPanel'),o=!p.classList.contains('open');
+  p.classList.toggle('open',o);$('chatFab').setAttribute('aria-expanded',String(o));
+  if(o){if(!chatStarted)chatStart();$('chatInput').focus()}
+}
+function chatBubble(t,c){var b=document.createElement('div');b.className='bubble '+c;b.textContent=t;$('chatBody').appendChild(b);$('chatBody').scrollTop=$('chatBody').scrollHeight}
+function chatActions(list){
+  var r=document.createElement('div');r.className='actrow';
+  list.forEach(function(a){var b=document.createElement('button');b.type='button';b.dataset.go=a.go;b.textContent=a.label;r.appendChild(b)});
+  $('chatBody').appendChild(r);$('chatBody').scrollTop=$('chatBody').scrollHeight;
+}
+function chatStart(){
+  chatStarted=true;chatBubble(CHAT_GREETING,'bot');
+  CHAT_CHIPS.forEach(function(c){var b=document.createElement('button');b.type='button';b.dataset.q=c;b.textContent=c;$('chatChips').appendChild(b)});
+}
+function chatAsk(text){
+  if(!text.trim())return;
+  chatBubble(text,'me');
+  var s=text.toLowerCase(),hit=CHAT_FAQ.filter(function(f){return f.keys.some(function(k){return s.indexOf(k)>-1})})[0]||{reply:CHAT_FALLBACK,actions:[{label:'Reserve a ride',go:'ride'},{label:'See tours',go:'tours'}]};
+  setTimeout(function(){chatBubble(hit.reply,'bot');if(hit.actions)chatActions(hit.actions)},300);
+}
+$('chatFab').addEventListener('click',chatToggle);
+$('chatClose').addEventListener('click',chatToggle);
+$('chatForm').addEventListener('submit',function(e){e.preventDefault();var i=$('chatInput');chatAsk(i.value);i.value=''});
+$('chatChips').addEventListener('click',function(e){var b=e.target.closest('button');if(b)chatAsk(b.dataset.q)});
+$('chatBody').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.go){$('chatPanel').classList.remove('open');$('chatFab').setAttribute('aria-expanded','false');tab(b.dataset.go)}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')$('chatPanel').classList.remove('open')});
+
+/* travel & tour agencies */
+var PFX='ggz_',PROV='Guangzhou';
+function sv(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v))}catch(e){alert('Storage is full on this device.')}}
+var AGS=lj(PFX+'agencies',[]),BKS=lj(PFX+'abookings',[]),MSGS=lj(PFX+'amsgs',[]),client=lj(PFX+'client',null),curAg=lj(PFX+'curagency',null),bookingFor=null,pendingFor=null;
+function saveAg(){sv('agencies',AGS);sv('abookings',BKS);sv('amsgs',MSGS)}
+function postAg(p){if(!CFG.ENDPOINT)return Promise.resolve();return fetch(CFG.ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(p)}).catch(function(){})}
+function agShow(id,t){var m=$(id);m.textContent=t;m.style.display='block'}
+function myAg(){return AGS.filter(function(a){return a.id===curAg})[0]}
+function when(t){return new Date(t).toLocaleString()}
+
+function renderAgencies(){
+  $('agencyList').innerHTML=AGS.length?AGS.map(function(a){
+    return '<div class="card"><div class="row" style="margin-top:0"><h3>🧳 '+esc(a.name)+'</h3><span class="pill '+(a.status==='approved'?'good':'')+'">'+(a.status==='approved'?'Verified':'Verification pending')+'</span></div>'+
+    '<p>'+esc(a.desc||'Travel and tour services in '+PROV+'.')+'</p>'+(a.phone?'<p>📞 '+esc(a.phone)+'</p>':'')+
+    '<div class="row"><span></span><button type="button" class="btn sm" data-a="book" data-id="'+esc(a.id)+'">Request booking</button></div></div>';
+  }).join(''):'<p class="note">No agencies yet. Agency owners can register below.</p>';
+}
+function thread(bid,as){
+  var m=MSGS.filter(function(x){return x.bookingId===bid}).sort(function(a,b){return a.ts<b.ts?-1:1});
+  return '<div style="margin-top:8px">'+(m.map(function(x){return '<div class="log"><b>'+esc(x.name)+'</b> · '+esc(when(x.ts))+'<br>'+esc(x.text)+'</div>'}).join('')||'<p class="note">No messages yet.</p>')+
+  '<div style="display:flex;gap:6px;margin-top:6px"><input id="m_'+esc(bid)+'" maxlength="400" placeholder="Write a message…" aria-label="Message"><button type="button" class="btn sm" data-a="send" data-id="'+esc(bid)+'" data-as="'+as+'">Send</button></div></div>';
+}
+function renderClient(){
+  var box=$('clientBookings');
+  if(!client){box.innerHTML='<p class="note">Sign up when you request a booking, and your bookings will appear here.</p>';return}
+  var mine=BKS.filter(function(b){return b.client.email.toLowerCase()===client.email.toLowerCase()});
+  box.innerHTML=mine.length?mine.map(function(b){
+    return '<div class="card"><div class="row" style="margin-top:0"><h3>'+esc(b.agencyName)+'</h3>'+statusPill(b.status)+'</div>'+
+    '<p>'+esc(b.date)+' · '+b.pax+' pax · '+b.days+' day(s) · Ref '+esc(b.id)+'</p>'+(b.notes?'<p>'+esc(b.notes)+'</p>':'')+
+    (b.note?'<p><b>Agency note:</b> '+esc(b.note)+'</p>':'')+thread(b.id,'client')+'</div>';
+  }).join(''):'<p class="note">You have no agency bookings yet.</p>';
+}
+var agFilter='all',SL={Pending:'Pending',Approved:'Approved',Declined:'Disapproved'};
+function statusPill(s){return '<span class="pill '+(s==='Approved'?'good':'')+'">'+esc(SL[s]||s)+'</span>'}
+function renderAgDash(){
+  var a=myAg();
+  $('agBtns').style.display=a?'none':'flex';
+  $('agHead').textContent=a?'Agency: '+a.name:'List your travel & tour agency';
+  $('agPDesc').textContent=a?'You are signed in. Arrange and decide on client bookings below.':'Register to receive booking requests from clients and approve them from your dashboard.';
+  $('agDash').style.display=a?'block':'none';
+  if(!a)return;
+  $('agDashTitle').textContent='Welcome, '+a.owner;
+  var all=BKS.filter(function(b){return b.agencyId===a.id}),cnt={Pending:0,Approved:0,Declined:0};
+  all.forEach(function(b){cnt[b.status]=(cnt[b.status]||0)+1});
+  $('agChips').innerHTML=[['all','All',all.length],['Pending','Pending',cnt.Pending],['Approved','Approved',cnt.Approved],['Declined','Disapproved',cnt.Declined]].map(function(c){
+    return '<button type="button" class="btn sm '+(agFilter===c[0]?'':'alt')+'" data-a="agfilter" data-id="'+c[0]+'">'+c[1]+' ('+c[2]+')</button>';
+  }).join('');
+  var list=all.filter(function(b){return agFilter==='all'||b.status===agFilter}).sort(function(x,y){
+    return ((x.status==='Pending'?0:1)-(y.status==='Pending'?0:1))||(x.date<y.date?-1:x.date>y.date?1:0);
+  });
+  $('agDashBookings').innerHTML=list.length?list.map(function(b){
+    var decide=b.status==='Pending'
+      ?'<label for="n_'+esc(b.id)+'">Note to client (optional)</label><input id="n_'+esc(b.id)+'" maxlength="300" placeholder="Price, meeting point or reason">'+
+       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn sm" data-a="approve" data-id="'+esc(b.id)+'">Approve</button><button type="button" class="btn sm alt" data-a="decline" data-id="'+esc(b.id)+'">Disapprove</button></div>'
+      :(b.note?'<p><b>Your note:</b> '+esc(b.note)+'</p>':'')+'<div style="margin-top:6px"><button type="button" class="btn sm alt" data-a="reopen" data-id="'+esc(b.id)+'">Move back to pending</button></div>';
+    return '<div class="card"><div class="row" style="margin-top:0"><h3>'+esc(b.client.name)+'</h3>'+statusPill(b.status)+'</div>'+
+    '<p>'+esc(b.client.email)+(b.client.phone?' · '+esc(b.client.phone):'')+'<br>Travel date: <b>'+esc(b.date)+'</b> · '+b.pax+' pax · '+b.days+' day(s) · Ref '+esc(b.id)+'</p>'+
+    (b.notes?'<p>'+esc(b.notes)+'</p>':'')+decide+thread(b.id,'agency')+'</div>';
+  }).join(''):'<p class="note">No bookings in this view.</p>';
+}
+function renderProfile(){
+  var h='',a=myAg();
+  if(client)h+='<div class="card"><h3>👤 My client profile</h3><label for="pfName">Full name *</label><input id="pfName" maxlength="80" value="'+esc(client.name)+'">'+
+    '<label for="pfEmail">Email (your login, cannot be changed here)</label><input id="pfEmail" readonly value="'+esc(client.email)+'">'+
+    '<label for="pfPhone">Phone / WhatsApp / WeChat</label><input id="pfPhone" maxlength="40" value="'+esc(client.phone||'')+'">'+
+    '<div class="row"><button type="button" class="btn sm" data-a="savecp">Save profile</button><button type="button" class="btn sm alt" data-a="clientout">Sign out</button></div><div class="msg" id="pfMsg1" role="status"></div></div>';
+  if(a)h+='<div class="card"><h3>🧳 Agency profile</h3><label for="pfAgName">Agency name *</label><input id="pfAgName" maxlength="80" value="'+esc(a.name)+'">'+
+    '<label for="pfOwner">Owner / manager name *</label><input id="pfOwner" maxlength="80" value="'+esc(a.owner)+'">'+
+    '<label for="pfAgEmail">Email (your login, cannot be changed here)</label><input id="pfAgEmail" readonly value="'+esc(a.email)+'">'+
+    '<label for="pfAgPhone">Phone / WhatsApp / WeChat</label><input id="pfAgPhone" maxlength="40" value="'+esc(a.phone||'')+'">'+
+    '<label for="pfAgAbout">Short description</label><textarea id="pfAgAbout" rows="3" maxlength="400">'+esc(a.desc||'')+'</textarea>'+
+    '<p class="note">Travel license / business permit: '+esc(a.permit)+' · Status: '+(a.status==='approved'?'Verified':'Verification pending')+'</p>'+
+    '<button type="button" class="btn sm" data-a="saveap">Save agency profile</button><div class="msg" id="pfMsg2" role="status"></div></div>';
+  $('profileBox').innerHTML=h||'<p class="note">Sign up when you request a booking, or log in as an agency, to manage your profile.</p>';
+}
+function renderAgencyAll(){renderAgencies();renderProfile();renderClient();renderAgDash()}
+
+function openBook(id){
+  if(!client){pendingFor=id;$('clientModal').classList.add('open');$('cName').focus();return}
+  var a=AGS.filter(function(x){return x.id===id})[0];if(!a)return;
+  bookingFor=id;$('abTitle').textContent='Booking request: '+a.name;
+  $('abDate').min=new Date().toISOString().slice(0,10);
+  $('agBookForm').style.display='block';$('agBookForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function sendBooking(){
+  var a=AGS.filter(function(x){return x.id===bookingFor})[0],date=$('abDate').value,pax=parseInt($('abPax').value,10);
+  if(!a||!client)return;
+  if(!date||!pax||pax<1){alert('Please enter the travel date and group size.');return}
+  var b={id:'AB-'+Date.now().toString(36).toUpperCase(),agencyId:a.id,agencyName:a.name,client:{name:client.name,email:client.email,phone:client.phone||''},date:date,pax:pax,days:parseInt($('abDays').value,10)||1,notes:$('abNotes').value.trim(),status:'Pending',created:new Date().toISOString()};
+  BKS.unshift(b);saveAg();
+  postAg({type:'agency_booking',id:b.id,agencyId:a.id,agencyName:a.name,clientName:client.name,clientEmail:client.email,date:b.date,pax:b.pax,days:b.days,notes:b.notes});
+  agShow('abMsg','Request sent to '+a.name+'. Reference '+b.id+'. You can chat with them under My bookings.');
+  $('agBookForm').reset();$('abPax').value=2;$('abDays').value=1;renderAgencyAll();
+}
+async function sendMsg(bid,as){
+  var inp=$('m_'+bid),text=inp.value.trim(),b=BKS.filter(function(x){return x.id===bid})[0];
+  if(!text||!b)return;
+  var m={bookingId:bid,from:as,name:as==='agency'?b.agencyName:b.client.name,text:text,ts:new Date().toISOString()};
+  MSGS.push(m);saveAg();postAg({type:'agency_message',bookingId:m.bookingId,from:m.from,name:m.name,text:m.text});renderAgencyAll();
+}
+function regAgency(){
+  var v=function(i){return $(i).value.trim()};
+  if(!v('agName')||!v('agOwner')||!v('agEmail')||!v('agPermit')){alert('Please complete all required fields (marked *).');return}
+  if(!$('agConfirm').checked){alert('Please confirm the declaration.');return}
+  var email=v('agEmail').toLowerCase();
+  if(AGS.some(function(a){return a.email===email})){agShow('agMsg','This email is already registered. Please log in.');return}
+  var a={id:'AG-'+Date.now().toString(36).toUpperCase(),name:v('agName'),owner:v('agOwner'),email:email,phone:v('agPhone'),permit:v('agPermit'),desc:v('agAbout'),status:'pending',created:new Date().toISOString()};
+  AGS.push(a);curAg=a.id;sv('curagency',a.id);saveAg();
+  postAg({type:'agency_registration',id:a.id,name:a.name,owner:a.owner,email:a.email,phone:a.phone,permit:a.permit,desc:a.desc});
+  agShow('agMsg','Thank you, '+a.owner+'. '+a.name+' is registered and will be marked Verified after we check your accreditation.');
+  $('agRegForm').reset();renderAgencyAll();
+}
+function loginAgency(){
+  var q=$('agLoginQ').value.trim().toLowerCase(),a=AGS.filter(function(x){return x.email===q})[0];
+  if(!q){agShow('agLoginMsg','Enter your registered agency email.');return}
+  if(!a){agShow('agLoginMsg','No agency found with that email. Register first.');return}
+  curAg=a.id;sv('curagency',a.id);$('agLoginQ').value='';$('agLoginForm').style.display='none';renderAgencyAll();
+}
+function setStatus(id,status){
+  var b=BKS.filter(function(x){return x.id===id})[0];
+  if(!b||b.agencyId!==curAg)return;
+  var n=$('n_'+id),note=n?n.value.trim():'';
+  b.status=status;b.note=status==='Pending'?'':note;b.decided=new Date().toISOString();
+  var text=(status==='Approved'?'Your booking was approved.':status==='Declined'?'Your booking was disapproved.':'Your booking was moved back to pending.')+(note?' '+note:'');
+  var m={bookingId:id,from:'agency',name:b.agencyName,text:text,ts:new Date().toISOString()};
+  MSGS.push(m);saveAg();
+  postAg({type:'agency_message',bookingId:m.bookingId,from:m.from,name:m.name,text:m.text});
+  renderAgencyAll();
+}
+function saveClientProfile(){
+  var name=$('pfName').value.trim(),phone=$('pfPhone').value.trim();
+  if(!name){agShow('pfMsg1','Please enter your name.');return}
+  var email=client.email.toLowerCase();
+  client.name=name;client.phone=phone;sv('client',client);
+  BKS.forEach(function(b){if(b.client.email.toLowerCase()===email){b.client.name=name;b.client.phone=phone;MSGS.forEach(function(m){if(m.bookingId===b.id&&m.from==='client')m.name=name})}});
+  saveAg();renderAgencyAll();agShow('pfMsg1','Profile saved.');
+}
+function saveAgProfile(){
+  var a=myAg(),name=$('pfAgName').value.trim(),owner=$('pfOwner').value.trim();
+  if(!a)return;
+  if(!name||!owner){agShow('pfMsg2','Please enter the agency name and the owner name.');return}
+  a.name=name;a.owner=owner;a.phone=$('pfAgPhone').value.trim();a.desc=$('pfAgAbout').value.trim();
+  BKS.forEach(function(b){if(b.agencyId===a.id){b.agencyName=name;MSGS.forEach(function(m){if(m.bookingId===b.id&&m.from==='agency')m.name=name})}});
+  saveAg();renderAgencyAll();agShow('pfMsg2','Agency profile saved.');
+}
+function toggleForm(show,hide){var f=$(show),s=f.style.display==='none';f.style.display=s?'block':'none';$(hide).style.display='none';if(s)f.scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b||!b.dataset.id&&!/^(submitbook|showreg|showlogin|submitreg|dologin|logout|clientgo|clientx|savecp|saveap|clientout)$/.test(b.dataset.a))return;
+  var a=b.dataset.a,id=b.dataset.id;
+  if(a==='book')openBook(id);
+  if(a==='submitbook')sendBooking();
+  if(a==='send')sendMsg(id,b.dataset.as);
+  if(a==='showreg')toggleForm('agRegForm','agLoginForm');
+  if(a==='showlogin')toggleForm('agLoginForm','agRegForm');
+  if(a==='submitreg')regAgency();
+  if(a==='dologin')loginAgency();
+  if(a==='logout'){curAg=null;try{localStorage.removeItem(PFX+'curagency')}catch(x){}renderAgencyAll()}
+  if(a==='agfilter'){agFilter=id;renderAgDash()}
+  if(a==='reopen')setStatus(id,'Pending');
+  if(a==='savecp')saveClientProfile();
+  if(a==='saveap')saveAgProfile();
+  if(a==='clientout'){client=null;try{localStorage.removeItem(PFX+'client')}catch(x){}renderAgencyAll()}
+  if(a==='approve')setStatus(id,'Approved');
+  if(a==='decline')setStatus(id,'Declined');
+  if(a==='clientx'){$('clientModal').classList.remove('open');pendingFor=null}
+  if(a==='clientgo'){
+    var n=$('cName').value.trim(),m=$('cEmail').value.trim();
+    if(!n||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){alert('Please enter your name and a valid email.');return}
+    client={name:n,email:m};sv('client',client);$('clientModal').classList.remove('open');renderAgencyAll();
+    if(pendingFor){var p=pendingFor;pendingFor=null;openBook(p)}
+  }
+});
+if(typeof CHAT_FAQ!=='undefined')CHAT_FAQ.unshift({keys:['agency','agencies','travel and tour','tour operator','travel agency','tour package'],reply:'Open the Agencies tab to pick a travel and tour agency, send a booking request, and chat with them after they reply. Agencies can register there too.',actions:[{label:'See agencies',go:'agency'}]});
+renderAgencyAll();
+
+/* burger menu */
+var burger=$('burgerBtn'),dLinks=$('drawerLinks');
+document.querySelectorAll('nav button[data-t]').forEach(function(src){
+  var b=document.createElement('button');b.type='button';b.dataset.t=src.dataset.t;
+  b.textContent=src.querySelector('b').textContent+' '+src.lastChild.textContent.trim();
+  if(src.classList.contains('on'))b.classList.add('on');
+  b.addEventListener('click',function(){tab(b.dataset.t)});
+  dLinks.appendChild(b);
+});
+function toggleMenu(force){
+  var open=typeof force==='boolean'?force:!document.body.classList.contains('menu-open');
+  document.body.classList.toggle('menu-open',open);
+  burger.setAttribute('aria-expanded',String(open));
+  burger.setAttribute('aria-label',open?'Close menu':'Open menu');
+}
+var baseTab=tab;
+tab=function(t){
+  baseTab(t);
+  dLinks.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+  toggleMenu(false);
+};
+burger.addEventListener('click',function(){toggleMenu()});
+$('drawerClose').addEventListener('click',function(){toggleMenu(false)});
+$('drawerOverlay').addEventListener('click',function(){toggleMenu(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')toggleMenu(false)});
+renderMap();quote();renderRides();
+})();
+</script>
+</body>
+</html>
